@@ -2,39 +2,49 @@ package com.poly.sof309.ui.pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 /**
  * =========================================================================
- * [Y4] MẪU PAGE OBJECT MODEL (POM) CHO TRANG ĐĂNG NHẬP
- * Class này chỉ quản lý các phần tử (Locator) và hành động trên trang Web.
+ * [Y4] PAGE OBJECT MODEL (POM) CHO TRANG ĐĂNG NHẬP (/dangnhap - DangNhap.jsp)
+ * Chỉ quản lý Locator và hành động tương tác UI, sử dụng WebDriverWait.
  * =========================================================================
  */
 public class LoginPage {
-    private WebDriver driver;
+    private final WebDriver driver;
+    private final WebDriverWait wait;
 
-    // 1. Định nghĩa các Locator trên trang đăng nhập của web cá nhân
-    private By txtUsername = By.id("username");
-    private By txtPassword = By.id("password");
-    private By btnLogin = By.xpath("//button[@type='submit']");
-    private By lblErrorMessage = By.id("error-message");
+    // Locator khớp với DangNhap.jsp
+    private final By txtUsername = By.name("username");
+    private final By txtPassword = By.id("password");
+    private final By btnLogin = By.xpath("//button[@type='submit']");
+    private final By alertError = By.cssSelector(".alert-error");
+    private final By lblPasswordError = By.id("passwordError");
 
     public LoginPage(WebDriver driver) {
         this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    // 2. Các hành động nghiệp vụ
     public void enterUsername(String username) {
-        driver.findElement(txtUsername).clear();
-        driver.findElement(txtUsername).sendKeys(username);
+        WebElement el = wait.until(ExpectedConditions.visibilityOfElementLocated(txtUsername));
+        el.clear();
+        el.sendKeys(username);
     }
 
     public void enterPassword(String password) {
-        driver.findElement(txtPassword).clear();
-        driver.findElement(txtPassword).sendKeys(password);
+        WebElement el = wait.until(ExpectedConditions.visibilityOfElementLocated(txtPassword));
+        el.clear();
+        el.sendKeys(password);
     }
 
     public void clickLogin() {
-        driver.findElement(btnLogin).click();
+        WebElement btn = wait.until(ExpectedConditions.elementToBeClickable(btnLogin));
+        btn.click();
     }
 
     public void login(String username, String password) {
@@ -43,8 +53,19 @@ public class LoginPage {
         clickLogin();
     }
 
+    public boolean isErrorDisplayed() {
+        return !driver.findElements(alertError).isEmpty()
+                || (!driver.findElements(lblPasswordError).isEmpty()
+                && !driver.findElement(lblPasswordError).getText().isBlank());
+    }
+
     public String getErrorMessage() {
-        return driver.findElement(lblErrorMessage).getText();
+        if (!driver.findElements(alertError).isEmpty()) {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(alertError)).getText().trim();
+        }
+        if (!driver.findElements(lblPasswordError).isEmpty()) {
+            return driver.findElement(lblPasswordError).getText().trim();
+        }
+        return "";
     }
 }
-

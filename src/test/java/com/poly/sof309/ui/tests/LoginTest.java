@@ -1,54 +1,49 @@
 package com.poly.sof309.ui.tests;
 
 import com.poly.sof309.ui.pages.LoginPage;
-import org.junit.jupiter.api.*;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import java.time.Duration;
+import org.testng.Assert;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
 
 /**
  * =========================================================================
- * [Y4] KỊCH BẢN CHẠY SELENIUM TEST TRÊN TRÌNH DUYỆT THỰC TẾ
- * Hỗ trợ cả chế độ có giao diện (Local) và chế độ Headless (GitHub Actions).
+ * [Y4 - P2] KỊCH BẢN TESTNG DATA-DRIVEN CHO CHỨC NĂNG ĐĂNG NHẬP
+ * Áp dụng @DataProvider kiểm thử lặp nhiều tài khoản & gắn nhãn groups = "smoke".
  * =========================================================================
  */
-public class LoginTest {
-    private WebDriver driver;
-    private LoginPage loginPage;
-    private final String BASE_URL = "http://localhost:8080/login"; // URL web của sinh viên
+public class LoginTest extends BaseUiTest {
 
-    @BeforeEach
-    public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        // Kiểm tra nếu đang chạy trên CI/CD GitHub Actions thì tự bật Headless
-        if (Boolean.parseBoolean(System.getenv("CI"))) {
-            options.addArguments("--headless=new");
-            options.addArguments("--no-sandbox");
-            options.addArguments("--disable-dev-shm-usage");
-        }
-        
-        driver = new ChromeDriver(options);
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
-        driver.manage().window().maximize();
+    private LoginPage loginPage;
+
+    @BeforeMethod(alwaysRun = true)
+    public void initPage() {
         loginPage = new LoginPage(driver);
     }
 
-    @AfterEach
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
+    @DataProvider(name = "loginAccounts")
+    public Object[][] getLoginData() {
+        return new Object[][] {
+                {"admin", "Admin@123", true, "/tong-quan", "Admin đăng nhập thành công phải chuyển về /tong-quan"},
+                {"shop01", "Shop@1234", true, "/shop", "Shop Owner đăng nhập thành công phải chuyển về /shop"},
+                {"customer01", "User@1234", true, "/user/home", "Khách hàng đăng nhập thành công phải chuyển về /user/home"},
+                {"admin", "wrongPass", false, "/dangnhap", "Sai mật khẩu phải giữ ở trang đăng nhập và báo lỗi"},
+                {"lockedUser", "12345678", false, "/dangnhap", "Tài khoản bị khóa không được phép đăng nhập"}
+        };
+    }
+
+    @Test(dataProvider = "loginAccounts", groups = {"smoke"})
+    public void testLoginDataDriven(String username, String password, boolean expectedSuccess,
+                                    String expectedUrlPart, String message) {
+        driver.get(baseUrl + "/dangnhap");
+        loginPage.login(username, password);
+
+        if (expectedSuccess) {
+            Assert.assertTrue(driver.getCurrentUrl().contains(expectedUrlPart),
+                    message + " | Actual URL: " + driver.getCurrentUrl());
+        } else {
+            Assert.assertTrue(loginPage.isErrorDisplayed(),
+                    message + " | Không thấy thông báo lỗi trên giao diện");
         }
     }
-
-    @Test
-    @DisplayName("Test giao diện đăng nhập thành công")
-    @Disabled("Bỏ comment @Disabled khi đã khởi động web ở local để chạy thật")
-    public void testLoginSuccessUI() {
-        driver.get(BASE_URL);
-        loginPage.login("admin", "123");
-        Assertions.assertTrue(driver.getCurrentUrl().contains("/home") || driver.getCurrentUrl().contains("/dashboard"),
-                "Sau khi đăng nhập thành công phải chuyển về trang chủ");
-    }
 }
-
