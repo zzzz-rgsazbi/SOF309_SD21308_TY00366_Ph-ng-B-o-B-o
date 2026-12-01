@@ -39,7 +39,7 @@ public class LoginTest extends BaseUiTest {
         loginPage.login(username, password);
 
         if (expectedSuccess) {
-            Assert.assertTrue(driver.getCurrentUrl().contains(expectedUrlPart),
+            Assert.assertTrue(loginPage.waitForUrlContains(expectedUrlPart),
                     message + " | Actual URL: " + driver.getCurrentUrl());
         } else {
             Assert.assertTrue(loginPage.isErrorDisplayed(),

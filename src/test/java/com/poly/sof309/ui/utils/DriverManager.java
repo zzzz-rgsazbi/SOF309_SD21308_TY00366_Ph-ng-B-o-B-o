@@ -31,6 +31,8 @@ public class DriverManager {
                 options.addArguments("--headless=new");
                 options.addArguments("--no-sandbox");
                 options.addArguments("--disable-dev-shm-usage");
+                options.addArguments("--disable-gpu");
+                options.addArguments("--remote-allow-origins=*");
                 options.addArguments("--window-size=1920,1080");
             } else {
                 options.addArguments("--start-maximized");

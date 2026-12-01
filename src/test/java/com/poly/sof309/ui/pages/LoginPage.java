@@ -53,7 +53,23 @@ public class LoginPage {
         clickLogin();
     }
 
+    public boolean waitForUrlContains(String urlPart) {
+        try {
+            return wait.until(ExpectedConditions.urlContains(urlPart));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public boolean isErrorDisplayed() {
+        try {
+            wait.until(ExpectedConditions.or(
+                    ExpectedConditions.visibilityOfElementLocated(alertError),
+                    ExpectedConditions.visibilityOfElementLocated(lblPasswordError)
+            ));
+        } catch (Exception ignored) {
+            // Fall through to element check
+        }
         return !driver.findElements(alertError).isEmpty()
                 || (!driver.findElements(lblPasswordError).isEmpty()
                 && !driver.findElement(lblPasswordError).getText().isBlank());

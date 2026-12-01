@@ -72,7 +72,12 @@ public class ProductPage {
     }
 
     public boolean isSuccessMessageDisplayed() {
-        return !driver.findElements(alertSuccess).isEmpty();
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(alertSuccess));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public String getSuccessMessage() {
@@ -80,7 +85,12 @@ public class ProductPage {
     }
 
     public boolean isErrorMessageDisplayed() {
-        return !driver.findElements(alertDanger).isEmpty();
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(alertDanger));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public String getErrorMessage() {

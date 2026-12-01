@@ -73,10 +73,24 @@ public class RegisterPage {
     }
 
     public boolean isSuccessDisplayed() {
-        return !driver.findElements(alertSuccess).isEmpty();
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(alertSuccess));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public boolean isErrorDisplayed() {
+        try {
+            wait.until(ExpectedConditions.or(
+                    ExpectedConditions.visibilityOfElementLocated(alertError),
+                    ExpectedConditions.visibilityOfElementLocated(lblUsernameError),
+                    ExpectedConditions.visibilityOfElementLocated(lblPasswordError)
+            ));
+        } catch (Exception ignored) {
+            // Fall through to element check
+        }
         return !driver.findElements(alertError).isEmpty()
                 || hasText(lblUsernameError)
                 || hasText(lblPasswordError);

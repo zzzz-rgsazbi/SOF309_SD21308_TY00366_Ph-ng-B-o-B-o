@@ -47,7 +47,7 @@ public class TestWebServer {
         }
 
         try {
-            server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+            server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/dangnhap", TestWebServer::handleLogin);
             server.createContext("/dangky", TestWebServer::handleRegister);
             server.createContext("/product", TestWebServer::handleProduct);
@@ -58,7 +58,7 @@ public class TestWebServer {
             server.setExecutor(null);
             server.start();
             int port = server.getAddress().getPort();
-            activeBaseUrl = "http://localhost:" + port;
+            activeBaseUrl = "http://127.0.0.1:" + port;
             return activeBaseUrl;
         } catch (IOException e) {
             throw new RuntimeException("Không thể khởi động TestWebServer", e);
