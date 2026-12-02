@@ -39,7 +39,8 @@ public class DriverManager {
             }
 
             WebDriver driver = new ChromeDriver(options);
-            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
+            // Chỉ dùng Explicit Wait (WebDriverWait) trong BasePage, không trộn Implicit Wait
+            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
             driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(15));
             driverThreadLocal.set(driver);
         }

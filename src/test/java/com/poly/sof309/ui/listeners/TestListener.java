@@ -38,7 +38,7 @@ public class TestListener implements ITestListener {
             }
 
             File src = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
-            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS").format(new Date());
             String fileName = result.getName() + "_" + timestamp + ".png";
             File dest = new File(dir, fileName);
             FileUtils.copyFile(src, dest);
